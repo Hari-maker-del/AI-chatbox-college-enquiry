@@ -27,6 +27,13 @@ npm run dev                  # http://localhost:8080
 
 `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are the only frontend variables. Both are public by design; access is enforced by Supabase Auth, RLS and the Edge Function's JWT check.
 
+## Install on your phone (PWA)
+ONYX is an installable web app. Once it is hosted on an **HTTPS** address:
+- **Android (Chrome, Edge, Samsung Internet):** open the site and tap **Install app** on the home page, or use the browser menu → *Install app* / *Add to Home screen*.
+- **iPhone/iPad (Safari):** tap **Share → Add to Home Screen**.
+
+The installed app opens full-screen at `/chat` with its own icon. The service worker (`public/sw.js`) caches only the app shell from the same origin, so the app opens without a connection. Sign-in, database and AI requests always go to the network. The service worker registers in production builds only (`npm run build` / `npm run preview`), never in `npm run dev`.
+
 ## AI backend (Supabase Edge Function `chat`)
 The AI key lives only in Supabase as an Edge Function secret:
 ```bash

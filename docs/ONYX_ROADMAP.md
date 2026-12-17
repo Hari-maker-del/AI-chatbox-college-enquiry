@@ -10,6 +10,7 @@
 - [x] Protect `/chat` on the frontend (redirect to sign-in) and in the Edge Function (in-function JWT check).
 - [x] Harden the chat client: history trimmed to server limits, stop/retry, clear error states, working autoscroll.
 - [x] Verify build, unit tests, Edge Function auth gate and the full UI flow against a local mock backend.
+- [x] Make the web app installable on phones (PWA: manifest, icons, service worker, install prompt).
 - [ ] Verify sign-in and live AI streaming (English and Tamil) against the real Supabase project.
 - [ ] Regenerate Supabase TypeScript types for the legacy campus tables.
 
