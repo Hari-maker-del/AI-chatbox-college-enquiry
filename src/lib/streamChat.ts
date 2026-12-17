@@ -1,101 +1,90 @@
 import { supabase } from "@/integrations/supabase/client";
-
-type Msg = { role: "user" | "assistant"; content: string };
+import { readChatStream, type ChatTurn } from "@/lib/onyx";
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat`;
 
+export class ChatRequestError extends Error {
+  constructor(
+    message: string,
+    readonly status?: number,
+  ) {
+    super(message);
+    this.name = "ChatRequestError";
+  }
+}
+
+async function serverMessage(resp: Response): Promise<string | null> {
+  try {
+    const data = await resp.json();
+    return typeof data?.error === "string" ? data.error : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Streams an assistant reply from the authenticated `chat` Edge Function.
+ * Resolves with the full reply text. Throws ChatRequestError on failure,
+ * or a DOMException named "AbortError" if `signal` is aborted.
+ */
 export async function streamChat({
   messages,
   onDelta,
-  onDone,
+  signal,
 }: {
-  messages: Msg[];
+  messages: ChatTurn[];
   onDelta: (deltaText: string) => void;
-  onDone: () => void;
-}) {
+  signal?: AbortSignal;
+}): Promise<string> {
   const {
     data: { session },
     error: sessionError,
   } = await supabase.auth.getSession();
 
-  if (sessionError) throw new Error("Unable to verify your sign-in session.");
-  if (!session?.access_token) {
-    throw new Error("Please sign in to use AI chat.");
+  if (sessionError) throw new ChatRequestError("Unable to verify your sign-in session.");
+  if (!session?.access_token) throw new ChatRequestError("Please sign in to use ONYX.", 401);
+
+  let resp: Response;
+  try {
+    resp = await fetch(CHAT_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${session.access_token}`,
+      },
+      body: JSON.stringify({ messages }),
+      signal,
+    });
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") throw err;
+    throw new ChatRequestError("Can't reach ONYX right now. Check your connection and try again.");
   }
 
-  const resp = await fetch(CHAT_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${session.access_token}`,
-    },
-    body: JSON.stringify({ messages }),
+  if (!resp.ok) {
+    const detail = await serverMessage(resp);
+    switch (resp.status) {
+      case 401:
+      case 403:
+        throw new ChatRequestError("Your session has expired. Please sign in again.", resp.status);
+      case 429:
+        throw new ChatRequestError("Too many requests. Please wait a moment and try again.", 429);
+      case 402:
+        throw new ChatRequestError("The AI service is out of credits. Add credits to the AI gateway to continue.", 402);
+      case 400:
+        throw new ChatRequestError(detail ?? "ONYX couldn't process that message.", 400);
+      default:
+        throw new ChatRequestError(detail ?? "ONYX is temporarily unavailable. Please try again.", resp.status);
+    }
+  }
+
+  if (!resp.body) throw new ChatRequestError("ONYX returned an empty response. Please try again.");
+
+  let reply = "";
+  await readChatStream(resp.body, (chunk) => {
+    reply += chunk;
+    onDelta(chunk);
   });
 
-  if (resp.status === 401 || resp.status === 403) {
-    throw new Error("Your session is no longer valid. Please sign in again.");
-  }
-  if (resp.status === 429) {
-    throw new Error("Rate limit exceeded. Please try again in a moment.");
-  }
-  if (resp.status === 402) {
-    throw new Error("AI service requires payment. Please contact admin.");
-  }
-  if (!resp.ok || !resp.body) throw new Error("Failed to connect to AI");
-
-  const reader = resp.body.getReader();
-  const decoder = new TextDecoder();
-  let textBuffer = "";
-  let streamDone = false;
-
-  while (!streamDone) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    textBuffer += decoder.decode(value, { stream: true });
-
-    let newlineIndex: number;
-    while ((newlineIndex = textBuffer.indexOf("\n")) !== -1) {
-      let line = textBuffer.slice(0, newlineIndex);
-      textBuffer = textBuffer.slice(newlineIndex + 1);
-
-      if (line.endsWith("\r")) line = line.slice(0, -1);
-      if (line.startsWith(":") || line.trim() === "") continue;
-      if (!line.startsWith("data: ")) continue;
-
-      const jsonStr = line.slice(6).trim();
-      if (jsonStr === "[DONE]") {
-        streamDone = true;
-        break;
-      }
-
-      try {
-        const parsed = JSON.parse(jsonStr);
-        const content = parsed.choices?.[0]?.delta?.content as string | undefined;
-        if (content) onDelta(content);
-      } catch {
-        textBuffer = line + "\n" + textBuffer;
-        break;
-      }
-    }
-  }
-
-  if (textBuffer.trim()) {
-    for (let raw of textBuffer.split("\n")) {
-      if (!raw) continue;
-      if (raw.endsWith("\r")) raw = raw.slice(0, -1);
-      if (raw.startsWith(":") || raw.trim() === "") continue;
-      if (!raw.startsWith("data: ")) continue;
-      const jsonStr = raw.slice(6).trim();
-      if (jsonStr === "[DONE]") continue;
-      try {
-        const parsed = JSON.parse(jsonStr);
-        const content = parsed.choices?.[0]?.delta?.content as string | undefined;
-        if (content) onDelta(content);
-      } catch {
-        // Ignore an incomplete final SSE frame.
-      }
-    }
-  }
-
-  onDone();
+  if (!reply.trim()) throw new ChatRequestError("ONYX returned an empty response. Please try again.");
+  return reply;
 }
