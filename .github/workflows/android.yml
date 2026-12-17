@@ -18,22 +18,29 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      # Public values (the publishable key is safe in client apps). Set them in
-      # GitHub: Settings → Secrets and variables → Actions → Variables.
-      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
     steps:
       - name: Checkout
         uses: actions/checkout@v5
 
+      # Public Supabase client settings come from .env.production. Optional
+      # repository variables with the same names override them. Only non-empty
+      # variables are exported, because Vite lets any VITE_* environment
+      # variable (even an empty one) override the .env file.
       - name: Check Supabase settings
         id: config
+        env:
+          VAR_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VAR_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: |
-          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_PUBLISHABLE_KEY" ]; then
-            echo "::warning title=ONYX not configured::Repository variables VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY are not set. The APK will build but only show a 'not configured' screen."
+          if [ -n "$VAR_URL" ]; then echo "VITE_SUPABASE_URL=$VAR_URL" >> "$GITHUB_ENV"; fi
+          if [ -n "$VAR_KEY" ]; then echo "VITE_SUPABASE_PUBLISHABLE_KEY=$VAR_KEY" >> "$GITHUB_ENV"; fi
+          url="${VAR_URL:-$(grep -s '^VITE_SUPABASE_URL=' .env.production | cut -d= -f2-)}"
+          key="${VAR_KEY:-$(grep -s '^VITE_SUPABASE_PUBLISHABLE_KEY=' .env.production | cut -d= -f2-)}"
+          if [ -z "$url" ] || [ -z "$key" ]; then
+            echo "::warning title=ONYX not configured::No Supabase URL/key in .env.production or repository variables. The APK will only show a 'not configured' screen."
             echo "suffix=-unconfigured" >> "$GITHUB_OUTPUT"
           else
+            echo "Building for $url"
             echo "suffix=" >> "$GITHUB_OUTPUT"
           fi
 

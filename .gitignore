@@ -27,3 +27,5 @@ dist-ssr
 .env
 .env.*
 !.env.example
+# Public client settings for production builds (no secrets; see file header).
+!.env.production
