@@ -1,87 +1,43 @@
-# CampusOS — Your Digital Campus
+# ONYX — Your Personal AI
 
-CampusOS is an AI-powered college service platform that turns common campus workflows into one student-first experience.
+ONYX is being transformed into a private, mobile-first personal AI assistant. Its goal is to help one person think, learn, write, research, plan and eventually execute approved tasks through voice and text.
 
-## Core flow
+## Current development branch
+Use **`onyx-personal-assistant`** for the ONYX transformation. The original `main` branch is preserved.
 
-**DISCOVER → REQUEST → APPLY / PROCESS → TRACK → COMPLETE**
+## Current stack
+- React + TypeScript + Vite
+- Tailwind CSS and shadcn/ui
+- Supabase Auth and PostgreSQL
+- Supabase Edge Function for streaming AI responses
 
-Students can discover services, submit requests, track applications, receive notifications, message campus teams, review fee invoices, and use AI assistance. Administrators get operational views for requests, services, fees, courses, FAQs, support and campus activity.
-
-## Technology
-
-- React 18 + TypeScript
-- Vite
-- Tailwind CSS + shadcn/ui
-- Supabase Auth, Postgres, Row Level Security and Realtime
-- Supabase Edge Functions
-- AI gateway integration for the CampusOS assistant
-- Vitest
+## Routes
+- `/` — ONYX personal assistant home
+- `/chat` — ONYX conversational interface (sign-in required for AI requests)
+- `/auth` — account sign-in and registration
+- `/college` — preserved legacy college enquiry and student service experience
+- `/admin` — existing administration route
 
 ## Local development
-
-Requirements: Node.js 20+ and npm.
-
 ```bash
-git clone https://github.com/Hari-maker-del/AI-chatbox-college-enquiry.git
-cd AI-chatbox-college-enquiry
-npm ci
+npm install
 npm run dev
 ```
 
-Production build:
-
+## Verification
 ```bash
+npm run lint
+npm test
 npm run build
 ```
 
-Lint:
+## Important implementation status
+The current milestone rebrands the web experience and changes the chat's assistant instructions. It does **not** yet implement native mobile apps, voice input/output, persistent conversation threads, long-term memory, local AI, or external action execution. Those are tracked in `docs/ONYX_ROADMAP.md`.
 
-```bash
-npm run lint
-```
+## Product and security documentation
+- `docs/ONYX_PRODUCT_VISION.md`
+- `docs/ONYX_ROADMAP.md`
+- `docs/ARCHITECTURE.md`
+- `docs/SECURITY.md`
 
-Tests:
-
-```bash
-npm test
-```
-
-## Supabase
-
-Apply migrations from `supabase/migrations` in timestamp order. The chat Edge Function requires the `LOVABLE_API_KEY` secret in the Supabase project.
-
-The chat function is configured with JWT verification in `supabase/config.toml`.
-
-## Security model
-
-Student-facing records are protected with Supabase RLS and are scoped to the authenticated user. Administrative operations use the separate `user_roles` table rather than client-controlled role flags.
-
-Payment records in this repository currently provide the application-side fee ledger and payment-session workflow. A production deployment still needs a real payment gateway, server-side webhook verification, and reconciliation before real money movement is enabled.
-
-## Project structure
-
-```
-src/
-  components/
-    admin/        # Campus operations and administration
-    campus/       # AI/campus intelligence
-    student/      # Student services, notifications, fees and requests
-  hooks/          # Authentication and UI hooks
-  lib/            # CampusOS domain logic and AI intent handling
-  pages/          # Student and admin application shells
-
-supabase/
-  functions/chat/ # Authenticated AI chat gateway
-  migrations/     # Database schema, RLS and workflow migrations
-
-public/campusos/ # CampusOS visual experience
-```
-
-## Important deployment note
-
-College-specific admission rules, fees, contact details and deadlines should be entered into authoritative campus data before production use. The AI assistant is instructed not to invent institution-specific facts.
-
-## Repository
-
-urlGitHub repositoryhttps://github.com/Hari-maker-del/AI-chatbox-college-enquiry
+Never add service-role keys or model-provider secrets to frontend code.
