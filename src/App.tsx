@@ -10,6 +10,7 @@ import LegacyCollege from "./pages/LegacyCollege";
 import Auth from "./pages/Auth";
 import Admin from "./pages/Admin";
 import NotFound from "./pages/NotFound";
+import RequireAuth from "./components/onyx/RequireAuth";
 
 const queryClient = new QueryClient();
 
@@ -22,7 +23,7 @@ const App = () => (
         <AuthProvider>
           <Routes>
             <Route path="/" element={<OnyxHome />} />
-            <Route path="/chat" element={<ChatPage />} />
+            <Route path="/chat" element={<RequireAuth><ChatPage /></RequireAuth>} />
             <Route path="/college" element={<LegacyCollege />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/admin" element={<Admin />} />
