@@ -5,6 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { generateId } from "@/lib/chatResponses";
+import { streamChat } from "@/lib/streamChat";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
+import ReactMarkdown from "react-markdown";
+import { toast } from "sonner";
 
 const suggestions = [
   { label: "Help me plan my day", icon: "◷" },
@@ -12,11 +17,6 @@ const suggestions = [
   { label: "Help me write something", icon: "✎" },
   { label: "Research an idea with me", icon: "⌕" },
 ];
-import { streamChat } from "@/lib/streamChat";
-import { useAuth } from "@/hooks/useAuth";
-import { supabase } from "@/integrations/supabase/client";
-import ReactMarkdown from "react-markdown";
-import { toast } from "sonner";
 
 interface ChatMessage {
   id: string;
