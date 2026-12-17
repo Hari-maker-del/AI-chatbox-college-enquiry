@@ -120,6 +120,7 @@ const AdminCampusOps = () => {
   );
 
   return (
+    <>
     <section className="space-y-7">
       <div className="flex items-end justify-between gap-4">
         <div><div className="text-xs uppercase tracking-[0.2em] text-muted-foreground">CampusOS / Operations</div><h2 className="text-3xl md:text-4xl font-semibold tracking-tight mt-2">SERVICE CONTROL</h2><p className="text-muted-foreground mt-2">Live workload, service performance and student support operations.</p></div>
@@ -180,6 +181,7 @@ const AdminCampusOps = () => {
       <div className="flex items-center gap-2 text-xs text-muted-foreground border-t pt-4"><CheckCircle2 className="h-4 w-4" /> Analytics are calculated from live CampusOS records. <Clock3 className="h-4 w-4 ml-2" /> Live updates are enabled.</div>
     </section>
       {conversationRequest && <AdminRequestConversation request={conversationRequest} onClose={() => setConversationRequest(null)} />}
+    </>
   );
 };
 
