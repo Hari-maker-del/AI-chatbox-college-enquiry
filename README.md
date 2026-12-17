@@ -13,23 +13,41 @@ Use **`onyx-personal-assistant`** for the ONYX transformation. The original `mai
 
 ## Routes
 - `/` — ONYX personal assistant home
-- `/chat` — ONYX conversational interface (sign-in required for AI requests)
+- `/chat` — ONYX conversational interface (sign-in required; unauthenticated visitors are redirected to `/auth?redirect=/chat`)
 - `/auth` — account sign-in and registration
 - `/college` — preserved legacy college enquiry and student service experience
 - `/admin` — existing administration route
 
 ## Local development
 ```bash
-npm install
-npm run dev
+cp .env.example .env.local   # then fill in the two VITE_ values
+npm ci
+npm run dev                  # http://localhost:8080
 ```
+
+`VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are the only frontend variables. Both are public by design; access is enforced by Supabase Auth, RLS and the Edge Function's JWT check.
+
+## AI backend (Supabase Edge Function `chat`)
+The AI key lives only in Supabase as an Edge Function secret:
+```bash
+supabase link --project-ref <your-project-ref>
+supabase secrets set LOVABLE_API_KEY=<your-lovable-ai-gateway-key>
+supabase functions deploy chat
+```
+The function rejects requests without a valid Supabase user session (gateway `verify_jwt = true` plus an in-function check), validates message roles/sizes, and streams the model's reply as server-sent events.
 
 ## Verification
 ```bash
-npm run lint
+npx tsc --noEmit -p tsconfig.app.json   # see "Known issues"
+npm run lint                            # see "Known issues"
 npm test
 npm run build
 ```
+
+## Known issues
+- `src/integrations/supabase/types.ts` predates the `campus_*` migrations, so the legacy college/admin files report TypeScript errors. Regenerate it from the live project: `supabase gen types typescript --project-id <ref> > src/integrations/supabase/types.ts`.
+- `npm run lint` reports pre-existing errors in legacy college files and generated shadcn/ui components. ONYX files lint clean.
+- The legacy `/college` page loads Tailwind from `cdn.tailwindcss.com` inside its embedded HTML; it needs internet access to render styled.
 
 ## Important implementation status
 The current milestone rebrands the web experience and changes the chat's assistant instructions. It does **not** yet implement native mobile apps, voice input/output, persistent conversation threads, long-term memory, local AI, or external action execution. Those are tracked in `docs/ONYX_ROADMAP.md`.
