@@ -116,6 +116,11 @@
   h1, h2, h3 {
     font-family: 'Playfair Display', serif;
   }
+
+  /* ONYX screens (which apply the .dark theme) use a single clean sans-serif. */
+  .dark h1, .dark h2, .dark h3 {
+    font-family: 'Inter', sans-serif;
+  }
 }
 
 @layer utilities {

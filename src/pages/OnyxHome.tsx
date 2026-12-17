@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, AudioLines, BrainCircuit, CalendarDays, ShieldCheck, Sparkles, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
+import { useOnyxTheme } from "@/hooks/useOnyxTheme";
 
 const capabilities = [
   { icon: BrainCircuit, title: "Think with context", detail: "Work through questions, ideas, research and decisions." },
@@ -14,6 +15,7 @@ const capabilities = [
 export default function OnyxHome() {
   const navigate = useNavigate();
   const { user, isLoading } = useAuth();
+  useOnyxTheme();
 
   return (
     <main className="min-h-screen overflow-hidden bg-[#080b12] text-slate-100">
