@@ -4,9 +4,9 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
-import CampusLiveCenter from "@/components/student/CampusLiveCenter";
-import CampusAI from "@/components/campus/CampusAI";
-import Index from "./pages/Index";
+import OnyxHome from "./pages/OnyxHome";
+import ChatPage from "./pages/ChatPage";
+import LegacyCollege from "./pages/LegacyCollege";
 import Auth from "./pages/Auth";
 import Admin from "./pages/Admin";
 import NotFound from "./pages/NotFound";
@@ -20,14 +20,14 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <AuthProvider>
-          <CampusLiveCenter />
           <Routes>
-            <Route path="/" element={<Index />} />
+            <Route path="/" element={<OnyxHome />} />
+            <Route path="/chat" element={<ChatPage />} />
+            <Route path="/college" element={<LegacyCollege />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/admin" element={<Admin />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
-          <CampusAI />
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
