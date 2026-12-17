@@ -28,6 +28,8 @@ npm run dev                  # http://localhost:8080
 `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are the only frontend variables. Both are public by design; access is enforced by Supabase Auth, RLS and the Edge Function's JWT check.
 
 ## Install on your phone (PWA)
+Live: **https://onyx-assistant-bice.vercel.app** (Vercel project `onyx-assistant`, deployed from `onyx-personal-assistant`).
+
 ONYX is an installable web app. Once it is hosted on an **HTTPS** address:
 - **Android (Chrome, Edge, Samsung Internet):** open the site and tap **Install app** on the home page, or use the browser menu → *Install app* / *Add to Home screen*.
 - **iPhone/iPad (Safari):** tap **Share → Add to Home Screen**.
