@@ -49,14 +49,13 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      # GitHub's Ubuntu runners ship the Android SDK; accept licences and add
-      # the platform this Capacitor version compiles against.
+      # GitHub's Ubuntu runners ship the Android SDK. Accept its licences so
+      # Gradle can download the exact platform/build-tools it needs.
       - name: Prepare Android SDK
         run: |
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          yes | "$SDKMANAGER" --licenses > /dev/null || true
-          "$SDKMANAGER" --install "platforms;android-37" > /dev/null
-          "$SDKMANAGER" --list_installed | grep -E "platforms;android-37|build-tools" | tail -5
+          (yes || true) | "$SDKMANAGER" --licenses > /dev/null || true
+          echo "Installed platforms:"; ls "$ANDROID_HOME/platforms" || true
 
       - name: Install dependencies
         run: npm ci
