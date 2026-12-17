@@ -1,9 +1,10 @@
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowRight, AudioLines, BrainCircuit, CalendarDays, ShieldCheck, Sparkles, UserRound } from "lucide-react";
+import { ArrowRight, AudioLines, Download, BrainCircuit, CalendarDays, ShieldCheck, Sparkles, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { useOnyxTheme } from "@/hooks/useOnyxTheme";
+import { useInstallPrompt } from "@/hooks/useInstallPrompt";
 
 const capabilities = [
   { icon: BrainCircuit, title: "Think with context", detail: "Work through questions, ideas, research and decisions." },
@@ -16,6 +17,7 @@ export default function OnyxHome() {
   const navigate = useNavigate();
   const { user, isLoading } = useAuth();
   useOnyxTheme();
+  const { canInstall, showIOSHint, install } = useInstallPrompt();
 
   return (
     <main className="min-h-screen overflow-hidden bg-[#080b12] text-slate-100">
@@ -23,12 +25,17 @@ export default function OnyxHome() {
         <div className="absolute -top-48 left-1/2 h-[34rem] w-[34rem] -translate-x-1/2 rounded-full bg-blue-600/20 blur-[130px]" />
         <div className="absolute right-[-12rem] top-[35rem] h-[28rem] w-[28rem] rounded-full bg-cyan-500/10 blur-[120px]" />
       </div>
-      <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
+      <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-5 pb-5 pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-8">
         <a href="/" className="flex items-center gap-3" aria-label="ONYX home">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-400/30 bg-blue-500/10 text-lg font-semibold text-blue-300">O</span>
           <span className="text-lg font-semibold tracking-[0.22em]">ONYX</span>
         </a>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
+          {canInstall && (
+            <Button variant="ghost" onClick={() => void install()} className="text-slate-300 hover:bg-slate-800 hover:text-white">
+              <Download className="mr-2 h-4 w-4" /> Install app
+            </Button>
+          )}
           {user ? (
             <Button variant="outline" onClick={() => navigate("/chat")} className="border-slate-700 bg-slate-900/70 text-slate-100 hover:bg-slate-800">Open assistant <ArrowRight className="ml-2 h-4 w-4" /></Button>
           ) : (
@@ -56,6 +63,11 @@ export default function OnyxHome() {
             Explore capabilities
           </Button>
         </motion.div>
+        {showIOSHint && (
+          <p className="mt-6 text-xs text-slate-500">
+            On iPhone: tap <span className="text-slate-300">Share</span>, then <span className="text-slate-300">Add to Home Screen</span> to install ONYX.
+          </p>
+        )}
         <div className="mt-16 flex items-center gap-3 text-xs text-slate-500">
           <span className="h-2 w-2 rounded-full bg-emerald-400" /> Personal by design <span className="text-slate-700">•</span> Permission before important actions
         </div>
