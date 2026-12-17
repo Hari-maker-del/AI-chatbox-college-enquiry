@@ -4,7 +4,14 @@ import { Send, ArrowLeft, Bot, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { suggestions, generateId } from "@/lib/chatResponses";
+import { generateId } from "@/lib/chatResponses";
+
+const suggestions = [
+  { label: "Help me plan my day", icon: "◷" },
+  { label: "Explain a difficult topic", icon: "✦" },
+  { label: "Help me write something", icon: "✎" },
+  { label: "Research an idea with me", icon: "⌕" },
+];
 import { streamChat } from "@/lib/streamChat";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -71,7 +78,7 @@ const ChatInterface = ({ onBack }: ChatInterfaceProps) => {
     {
       id: generateId(),
       role: "assistant",
-      content: "Hello! 👋 I'm your **AI College Enquiry Assistant**. I can help you with information about admissions, courses, fees, hostel facilities, and placements.\n\nWhat would you like to know?",
+      content: "Hello! I'm **ONYX**, your personal AI assistant. I can help you think through ideas, learn, write, plan and organise your work.\n\nWhat would you like to work on?",
     },
   ]);
   const [input, setInput] = useState("");
@@ -141,7 +148,7 @@ const ChatInterface = ({ onBack }: ChatInterfaceProps) => {
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary"><Bot className="h-5 w-5 text-primary-foreground" /></div>
           <div>
-            <h2 className="font-semibold font-sans text-foreground">College AI Assistant</h2>
+            <h2 className="font-semibold font-sans text-foreground">ONYX Assistant</h2>
             <div className="flex items-center gap-1.5">
               <div className="h-2 w-2 rounded-full bg-accent" />
               <span className="text-xs text-muted-foreground">Powered by AI</span>
@@ -173,7 +180,7 @@ const ChatInterface = ({ onBack }: ChatInterfaceProps) => {
 
       <div className="border-t border-border px-4 py-3 glass-card">
         <form onSubmit={handleSubmit} className="max-w-3xl mx-auto flex gap-2">
-          <Input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Type your question..." className="flex-1 rounded-full bg-secondary border-0 h-12 px-5 focus-visible:ring-primary" disabled={isLoading} />
+          <Input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Message ONYX..." className="flex-1 rounded-full bg-secondary border-0 h-12 px-5 focus-visible:ring-primary" disabled={isLoading} />
           <Button type="submit" size="icon" disabled={!input.trim() || isLoading} className="h-12 w-12 rounded-full shrink-0"><Send className="h-5 w-5" /></Button>
         </form>
       </div>
