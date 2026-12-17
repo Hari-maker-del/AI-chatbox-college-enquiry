@@ -7,7 +7,8 @@
 - Existing college service pages and data remain available at /college during migration.
 
 ## Target architecture
-- Mobile client: React Native + Expo + TypeScript.
+- Mobile client (now): the existing React app packaged for Android with Capacitor (`android/`, `capacitor.config.ts`), built into an APK by `.github/workflows/android.yml`.
+- Mobile client (later, if native features demand it): React Native + Expo + TypeScript.
 - Web client: existing React app initially; future Next.js only if justified.
 - Backend gateway: FastAPI or Supabase Edge Functions depending on deployment and workload.
 - Agent orchestrator: explicit plan/authorize/execute/verify lifecycle.

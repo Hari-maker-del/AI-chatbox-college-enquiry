@@ -1,0 +1,83 @@
+name: Android APK
+
+# Builds an installable ONYX debug APK and attaches it to the workflow run.
+# Download it from the run's "Artifacts" section and install it on a phone.
+on:
+  push:
+    branches: [onyx-personal-assistant]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Public values (the publishable key is safe in client apps). Set them in
+      # GitHub: Settings → Secrets and variables → Actions → Variables.
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check Supabase settings
+        id: config
+        run: |
+          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "::warning title=ONYX not configured::Repository variables VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY are not set. The APK will build but only show a 'not configured' screen."
+            echo "suffix=-unconfigured" >> "$GITHUB_OUTPUT"
+          else
+            echo "suffix=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform
+        run: sdkmanager "platforms;android-37"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test
+        run: npm test
+
+      - name: Build web app and copy into Android project
+        run: npm run android:sync
+
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Name APK
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/debug/app-debug.apk "out/onyx-${GITHUB_SHA::7}${{ steps.config.outputs.suffix }}.apk"
+          ls -la out
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: onyx-android-apk${{ steps.config.outputs.suffix }}
+          path: out/*.apk
+          if-no-files-found: error
+          retention-days: 30

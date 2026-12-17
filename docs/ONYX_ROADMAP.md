@@ -11,6 +11,8 @@
 - [x] Harden the chat client: history trimmed to server limits, stop/retry, clear error states, working autoscroll.
 - [x] Verify build, unit tests, Edge Function auth gate and the full UI flow against a local mock backend.
 - [x] Make the web app installable on phones (PWA: manifest, icons, service worker, install prompt).
+- [x] Package ONYX as an Android app (Capacitor) with an automated APK build.
+- [ ] Install the APK on a real Android device and verify launch, sign-in, chat and the Back button.
 - [ ] Verify sign-in and live AI streaming (English and Tamil) against the real Supabase project.
 - [ ] Regenerate Supabase TypeScript types for the legacy campus tables.
 
