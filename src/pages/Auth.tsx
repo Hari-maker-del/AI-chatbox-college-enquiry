@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { GraduationCap, Mail, Lock, User, ArrowLeft } from "lucide-react";
+import { Sparkles, Mail, Lock, User, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -48,19 +48,19 @@ const Auth = () => {
           onClick={() => navigate("/")}
           className="mb-6 text-muted-foreground"
         >
-          <ArrowLeft className="h-4 w-4 mr-2" /> Back to Home
+          <ArrowLeft className="h-4 w-4 mr-2" /> Back to ONYX
         </Button>
 
         <div className="bg-card rounded-2xl border border-border p-8 shadow-lg">
           <div className="flex flex-col items-center mb-8">
             <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-primary mb-4">
-              <GraduationCap className="h-8 w-8 text-primary-foreground" />
+              <Sparkles className="h-7 w-7 text-primary-foreground" />
             </div>
             <h1 className="text-2xl font-bold font-display text-foreground">
               {isLogin ? "Welcome Back" : "Create Account"}
             </h1>
             <p className="text-muted-foreground text-sm mt-1">
-              {isLogin ? "Sign in to continue" : "Join as a student"}
+              {isLogin ? "Sign in to continue" : "Your personal assistant starts here"}
             </p>
           </div>
 
