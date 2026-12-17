@@ -2,11 +2,11 @@
 
 ## Milestone 01 — Personal assistant foundation
 - [x] Create isolated transformation branch.
-- [ ] Introduce ONYX identity and personal-assistant home.
-- [ ] Keep college workflows accessible under /college during transition.
-- [ ] Replace college-specific chat system instructions.
-- [ ] Rebrand authentication.
-- [ ] Verify build, authentication, streaming chat and legacy route.
+- [x] Introduce ONYX identity and personal-assistant home.
+- [x] Keep college workflows accessible under /college during transition.
+- [x] Replace college-specific chat system instructions.
+- [x] Rebrand authentication.
+- [ ] Verify build, authentication, streaming chat and legacy route locally.
 
 ## Milestone 02 — Reliable conversations
 - Persist full conversation threads, not only individual query/response pairs.
