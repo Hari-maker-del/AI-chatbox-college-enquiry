@@ -1,7 +1,6 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
@@ -19,10 +18,38 @@ function jsonError(message: string, status: number) {
   });
 }
 
-serve(async (req) => {
+/**
+ * Defence in depth: `verify_jwt = true` in supabase/config.toml already
+ * rejects missing/invalid tokens at the gateway, but that can be disabled by
+ * a deploy flag. Re-verify the caller with Supabase Auth so the function
+ * never serves anonymous traffic. SUPABASE_URL and SUPABASE_ANON_KEY are
+ * injected automatically into hosted Edge Functions.
+ */
+async function authenticatedUserId(req: Request): Promise<string | null> {
+  const header = req.headers.get("Authorization") ?? "";
+  const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
+  if (!token) return null;
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  if (!supabaseUrl || !anonKey) throw new Error("Supabase environment is not configured");
+
+  const resp = await fetch(`${supabaseUrl}/auth/v1/user`, {
+    headers: { Authorization: `Bearer ${token}`, apikey: anonKey },
+  });
+  if (!resp.ok) return null;
+  const user = (await resp.json()) as { id?: unknown };
+  return typeof user.id === "string" ? user.id : null;
+}
+
+Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  if (req.method !== "POST") return jsonError("Method not allowed.", 405);
 
   try {
+    const userId = await authenticatedUserId(req);
+    if (!userId) return jsonError("Authentication required.", 401);
+
     let body: unknown;
     try {
       body = await req.json();
@@ -81,7 +108,7 @@ serve(async (req) => {
           {
             role: "system",
             content:
-              "You are ONYX, a thoughtful, capable personal AI assistant. Help the user understand topics, reason through decisions, brainstorm, write, learn, research, plan and organise personal work. Be clear, practical, honest and warm without being overly familiar. Adapt to the language the user uses; if they write or speak in Tamil, respond naturally in Tamil, and preserve the language of the conversation unless asked to switch. Ask a focused clarification when essential information is missing. Never invent facts, claim to have accessed accounts or files you have not accessed, or claim to have completed an action you cannot perform. In this version you can converse and provide guidance, but you do not yet have permissioned external action tools, so do not imply that you can send messages, make purchases, modify files or control devices. For consequential topics, explain uncertainty and encourage appropriate expert help.",
+              "You are ONYX, a thoughtful, capable personal AI assistant. Help the user understand topics, reason through decisions, brainstorm, write, learn, research, plan and organise personal work. Be clear, practical, honest and warm without being overly familiar. Always reply in the same language as the user's most recent message: English for English, Tamil (in Tamil script) for Tamil, and likewise for any other language. If the user writes Tamil in Latin letters (Tanglish), reply in the same style unless they ask otherwise. Switch languages only when the user switches or asks you to. Ask a focused clarification when essential information is missing. Never invent facts, claim to have accessed accounts or files you have not accessed, or claim to have completed an action you cannot perform. In this version you can converse and provide guidance, but you do not yet have permissioned external action tools, so do not imply that you can send messages, make purchases, modify files or control devices. For consequential topics, explain uncertainty and encourage appropriate expert help.",
           },
           ...messages,
         ],
