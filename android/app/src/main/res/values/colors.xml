@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="onyx_background">#080B12</color>
+    <color name="colorPrimary">#080B12</color>
+    <color name="colorPrimaryDark">#080B12</color>
+    <color name="colorAccent">#60A5FA</color>
+</resources>

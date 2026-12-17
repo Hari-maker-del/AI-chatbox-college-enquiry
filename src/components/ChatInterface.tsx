@@ -22,7 +22,8 @@ interface ChatMessage {
 }
 
 interface ChatInterfaceProps {
-  onBack: () => void;
+  /** Omit to hide the back button (e.g. in the Android app). */
+  onBack?: () => void;
 }
 
 const newId = () =>
@@ -217,9 +218,13 @@ const ChatInterface = ({ onBack }: ChatInterfaceProps) => {
     <div className="flex h-[100dvh] flex-col bg-background text-foreground">
       <header className="flex items-center justify-between border-b border-border/70 px-3 pb-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] sm:px-5">
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" onClick={onBack} aria-label="Back to home" className="text-muted-foreground hover:text-foreground">
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
+          {onBack ? (
+            <Button variant="ghost" size="icon" onClick={onBack} aria-label="Back to home" className="text-muted-foreground hover:text-foreground">
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+          ) : (
+            <span className="w-2" aria-hidden="true" />
+          )}
           <span className="text-sm font-semibold tracking-[0.22em]">ONYX</span>
         </div>
         <div className="flex items-center gap-1">

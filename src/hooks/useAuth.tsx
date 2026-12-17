@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { isNativeApp } from "@/lib/platform";
 import type { User, Session } from "@supabase/supabase-js";
 
 interface AuthContextType {
@@ -63,7 +64,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       email,
       password,
       options: {
-        emailRedirectTo: window.location.origin,
+        // Inside the Android app the page origin is an internal https://localhost
+        // address that an email link cannot open, so let Supabase use the
+        // project's configured Site URL instead.
+        emailRedirectTo: isNativeApp ? undefined : window.location.origin,
         data: { full_name: fullName },
       },
     });

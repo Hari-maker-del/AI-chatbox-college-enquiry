@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/useAuth";
 import { useOnyxTheme } from "@/hooks/useOnyxTheme";
 import { safeRedirectPath } from "@/lib/onyx";
+import { isNativeApp } from "@/lib/platform";
 import { toast } from "sonner";
 
 const Auth = () => {
@@ -63,9 +64,11 @@ const Auth = () => {
   return (
     <main className="flex min-h-[100dvh] items-center justify-center bg-background p-4 text-foreground">
       <div className="w-full max-w-sm">
-        <Button variant="ghost" onClick={() => navigate("/")} className="mb-6 -ml-3 text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="mr-2 h-4 w-4" /> Back to ONYX
-        </Button>
+        {!isNativeApp && (
+          <Button variant="ghost" onClick={() => navigate("/")} className="mb-6 -ml-3 text-muted-foreground hover:text-foreground">
+            <ArrowLeft className="mr-2 h-4 w-4" /> Back to ONYX
+          </Button>
+        )}
 
         <div className="rounded-2xl border border-border bg-card p-7 sm:p-8">
           <div className="mb-7">
@@ -80,7 +83,7 @@ const Auth = () => {
 
           {pendingConfirmation && (
             <div role="status" className="mb-5 rounded-lg border border-primary/30 bg-primary/10 px-4 py-3 text-sm text-foreground">
-              We sent a confirmation link to <span className="font-medium">{pendingConfirmation}</span>. Confirm your email, then sign in.
+              We sent a confirmation link to <span className="font-medium">{pendingConfirmation}</span>. Confirm your email, then {isNativeApp ? "come back to the app and " : ""}sign in.
             </div>
           )}
 
