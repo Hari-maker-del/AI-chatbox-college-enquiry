@@ -84,4 +84,4 @@ College-specific admission rules, fees, contact details and deadlines should be 
 
 ## Repository
 
-urlGitHub repositoryhttps://github.com/Hari-maker-del/AI-chatbox-college-enquiry
+https://github.com/Hari-maker-del/AI-chatbox-college-enquiry
